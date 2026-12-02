@@ -17,6 +17,7 @@ namespace NMib::NLog
 		~CLogFile();
 
 		bool f_ReadyForWrite();
+		void f_EntryNotWritten(CLogStr const &_Error) noexcept;
 
 		void f_PrepareFork();
 		void f_ForkedChild();
@@ -27,6 +28,7 @@ namespace NMib::NLog
 		bool m_bFilenameUsedTime;
 		NFile::CFile m_File;
 		NThread::CMutual m_Lock;
+		umint m_nUnwrittenEntries = 0; // Entries lost since the last successful write
 	};
 
 	struct CFileLogger
@@ -43,6 +45,7 @@ namespace NMib::NLog
 				, NContainer::TCVector<NStr::CStr> const &_Operations
 				, CLogLocationTag const &_Loc
 			)
+			noexcept
 		;
 
 	private:
@@ -51,8 +54,8 @@ namespace NMib::NLog
 
 	struct CLogToFile : public CCoroutineThreadLocalHandler
 	{
-		CLogToFile(CLogger &_Logger, CLogStr const &_File);
-		CLogToFile(CLogger &_Logger, CLogStr const &_File, CLogFilter &&_Filter);
+		CLogToFile(CLogger &_Logger, CLogStr const &_File) noexcept;
+		CLogToFile(CLogger &_Logger, CLogStr const &_File, CLogFilter &&_Filter) noexcept;
 		~CLogToFile();
 
 		void f_Suspend() noexcept override;

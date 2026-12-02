@@ -188,6 +188,7 @@ namespace NMib::NLog
 			, NContainer::TCVector<NStr::CStr> const &_Operations
 			, NLog::CLogLocationTag const &_Loc
 		)
+		noexcept
 	{
 		auto LogString = f_FormatLog(_ThreadID, _Time, _Sev, _Message, _Categories, _Operations, _Loc);
 		if (!LogString)

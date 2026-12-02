@@ -145,5 +145,5 @@ Property
 	!!MalterlibEnableInternalTests true
 
 	MalterlibTests =+ "Malterlib_Log"
-	//MalterlibTestFiles_Malterlib_Log: [type(CEntity)] = ["Test/*"->MakeAbsolute()]
+	MalterlibTestFiles_Malterlib_Log: [type(CEntity)] = ["Test/*"->MakeAbsolute()]
 }
