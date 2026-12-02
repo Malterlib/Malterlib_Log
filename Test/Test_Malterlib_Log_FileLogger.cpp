@@ -20,8 +20,10 @@ namespace
 	void CFileLogger_Tests::f_DoTests()
 	{
 #if DMibSysLogSeverities
+		// The tests use the default severities of the file log. Running them with MalterlibFileLogSeverities set to exclude errors is not supported.
 		DMibTestSuite("FailedWrites")
 		{
+			// Only this suite uses the directory, and the suite lock of the deployment keeps two runs of the suite from overlapping.
 			CStr RootPath = CFile::fs_GetProgramDirectory() / "LogFileLoggerTest";
 			if (CFile::fs_FileExists(RootPath))
 				CFile::fs_DeleteDirectoryRecursive(RootPath);
@@ -50,12 +52,24 @@ namespace
 				DMibExpect(LogFile.m_nUnwrittenEntries, ==, 2);
 
 				LogFile.m_File.f_Close();
+
+				{
+					DMibTestPath("FilteredEntry");
+
+					// An entry that the file's filters drop leaves the count for the next written entry to report.
+					NLog::CFileLogger FileLogger(&LogFile);
+					NContainer::TCVector<CStr> FilteredOperations = {"DisableStdErrLogger"};
+					FileLogger(0, NTime::CTime::fs_NowUTC(), NLog::ESeverity_Error, "Filtered entry", {}, FilteredOperations, Location);
+					DMibExpect(LogFile.m_nUnwrittenEntries, ==, 2);
+				}
+
 				Logger.f_Log(DLogLocTag, NLog::ESeverity_Error, "Written entry");
 				DMibExpect(LogFile.m_nUnwrittenEntries, ==, 0);
 
 				CStr Contents = CFile::fs_ReadStringFromFile(RootPath / "Recovered.log", true);
 				DMibExpect(Contents.f_Find("2 log entries were not written to this file"), >=, 0);
 				DMibExpect(Contents.f_Find("Lost entry"), <, 0);
+				DMibExpect(Contents.f_Find("Filtered entry"), <, 0);
 				DMibExpect(Contents.f_Find("Written entry"), >, Contents.f_Find("2 log entries were not written to this file"));
 			};
 
@@ -75,6 +89,10 @@ namespace
 				NContainer::TCVector<CStr> Operations;
 				NLog::CLogLocationTag Location = DLogLocTag;
 				static_assert(noexcept(FileLogger(0, Time, NLog::ESeverity_Error, Message, Categories, Operations, Location)));
+
+				NContainer::TCVector<CStr> FilteredOperations = {"DisableStdErrLogger"};
+				FileLogger(0, Time, NLog::ESeverity_Error, Message, Categories, FilteredOperations, Location);
+				DMibExpect(LogFile.m_nUnwrittenEntries, ==, 0);
 
 				FileLogger(0, Time, NLog::ESeverity_Error, Message, Categories, Operations, Location);
 				DMibExpect(LogFile.m_nUnwrittenEntries, ==, 1);

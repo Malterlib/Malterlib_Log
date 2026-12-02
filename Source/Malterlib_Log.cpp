@@ -1029,13 +1029,22 @@ namespace NMib::NLog
 	constinit static NStorage::TCAggregate<CAnsiLoggerConfig_File> gs_AnsiLogger_File = {DAggregateInit};
 
 	/// Counts an entry that the log file lost. Only the first loss after a successful write is reported, and on standard error rather than
-	/// through the logger, which could recurse into this file.
+	/// through the logger, which could recurse into this file. The report is written synchronously under the file's lock, as the standard
+	/// error logger writes, so a reader of standard error that stops reading blocks it as it blocks that logger.
 	void CLogFile::f_EntryNotWritten(CLogStr const &_Error) noexcept
 	{
 		if (m_nUnwrittenEntries++)
 			return;
 
-		NSys::fg_ConsoleErrorOutput(CLogStr(CLogStr::CFormat("Failed to write to log file '{}', dropping log entries until a write succeeds: {}\n") << m_Filename << _Error));
+		CLogStr Message = CLogStr::CFormat("Failed to write to log file '{}', dropping log entries until a write succeeds: {}\n") << m_Filename << _Error;
+#	ifdef DPlatformFamily_Windows
+		// Windows doesn't honor MalterlibDisableStdErrLog, as for the standard error logger. A log file that can't be written means a broken host.
+		NSys::fg_ConsoleErrorOutput(Message);
+#	else
+		// Debug output goes to standard error here and honors MalterlibDisableStdErrLog, which a process that must keep standard error empty sets.
+		// As for other standard error output, the process gets no protection from SIGPIPE when standard error is a pipe whose reader exited.
+		NSys::fg_DebugOutput(Message);
+#	endif
 	}
 
 	void CFileLogger::operator ()
@@ -1058,6 +1067,11 @@ namespace NMib::NLog
 
 		try
 		{
+			// An entry that the file's filters drop isn't lost, so it must not count as unwritten.
+			CLogStr Text = AnsiLogger.m_AnsiLogger.f_FormatLog(_ThreadID, _Time, _Sev, _Message, _Categories, _Operations, _Loc);
+			if (Text.f_IsEmpty())
+				return;
+
 			if (!pLogFile->f_ReadyForWrite())
 			{
 				pLogFile->f_EntryNotWritten("The log file could not be opened");
@@ -1066,37 +1080,33 @@ namespace NMib::NLog
 
 			CFile *pFile = &pLogFile->m_File;
 
+			// The entry is written only after the notice. When the disk has no room for the notice, losing the entry too is accepted, since writing
+			// to a full disk is out of scope.
 			if (pLogFile->m_nUnwrittenEntries)
 			{
-				CLogStr Notice = AnsiLogger.m_AnsiLogger.f_FormatLog
-					(
-						_ThreadID
-						, _Time
-						, ESeverity_Error
-						, CLogStr::CFormat("{} log entries were not written to this file") << pLogFile->m_nUnwrittenEntries
-						, {}
-						, {}
-						, DLogLocTag
-					)
-				;
+				CLogStr NoticeMessage = CLogStr::CFormat("{} log entries were not written to this file") << pLogFile->m_nUnwrittenEntries;
+				CLogStr Notice = AnsiLogger.m_AnsiLogger.f_FormatLog(_ThreadID, _Time, ESeverity_Error, NoticeMessage, {}, {}, DLogLocTag);
+
+				// The severity filter of the file can exclude errors. The entry being written passes it, so its severity keeps the notice.
+				// The notice reports on the file, so a destination filter that selects other severities for the entries doesn't apply to it.
+				if (Notice.f_IsEmpty())
+					Notice = AnsiLogger.m_AnsiLogger.f_FormatLog(_ThreadID, _Time, _Sev, NoticeMessage, {}, {}, DLogLocTag);
 
 				pFile->f_Write(Notice.f_GetStr(), Notice.f_GetLen() * sizeof(CLogStr::CChar));
 				pLogFile->m_nUnwrittenEntries = 0;
 			}
 
-			NTime::CTimeConvert::CDateTime DateTime;
-			NTime::CTimeConvert(_Time.f_ToLocal()).f_ExtractDateTime(DateTime);
-
-			CLogStr Text = AnsiLogger.m_AnsiLogger.f_FormatLog(_ThreadID, _Time, _Sev, _Message, _Categories, _Operations, _Loc);
-
 			pFile->f_Write(Text.f_GetStr(), Text.f_GetLen() * sizeof(CLogStr::CChar));
 #	ifdef DPlatformFamily_macOS
-			// Without this no file change notification will be triggered
+			// Without this no file change notification will be triggered. Setting the current length fails only on a broken host, so its failure
+			// counting the written entry as lost is accepted.
 			pFile->f_SetLength(pFile->f_GetLength());
 #	endif
 		}
 		catch (NException::CException const &_Exception)
 		{
+			// A write that fails part way, as on a nearly full disk, leaves its bytes in the file. The next write starts at the same position and
+			// overwrites them only as far as it reaches. Keeping the log readable after the disk fills is out of scope.
 			pLogFile->f_EntryNotWritten(_Exception.f_GetErrorStr());
 		}
 	}

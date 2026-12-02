@@ -32,6 +32,7 @@ namespace NMib::NLog
 			m_SysLog.f_PopOperationScope(*this);
 	}
 
+	// The formatters of logged values must not throw, as string formatting itself doesn't. A formatter that throws ends the process here.
 	template <typename tf_CMessage, typename ...tfp_CArgs>
 	inline_always void fg_SysLog(CLogLocationTag _Loc, ESeverity _Sev, tf_CMessage &&_Msg, tfp_CArgs && ...p_Args) noexcept
 	{
