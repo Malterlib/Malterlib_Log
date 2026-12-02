@@ -181,8 +181,8 @@ namespace NMib::NLog
 	struct CLogLocationTag
 	{
 		CLogLocationTag() = default;
-		CLogLocationTag(ch8 const *_pFile, int _Line);
-		CLogLocationTag(CLogLocationTag const &_ToCopy);
+		CLogLocationTag(ch8 const *_pFile, int _Line) noexcept;
+		CLogLocationTag(CLogLocationTag const &_ToCopy) noexcept;
 
 		ch8 const *m_pFile = nullptr;
 		int m_Line = 0;
@@ -203,7 +203,7 @@ namespace NMib::NLog
 
 	struct CSysLogCatScope : public CCoroutineThreadLocalHandler
 	{
-		inline CSysLogCatScope(CSystemLogger &_SysLog, char const *_pCategory);
+		inline CSysLogCatScope(CSystemLogger &_SysLog, char const *_pCategory) noexcept;
 		inline ~CSysLogCatScope();
 		CSysLogCatScope(CSysLogCatScope &&_Other);
 		void f_Suspend() noexcept override;
@@ -216,7 +216,7 @@ namespace NMib::NLog
 
 	struct CSysLogOpScope : public CCoroutineThreadLocalHandler
 	{
-		inline CSysLogOpScope(CSystemLogger &_SysLog, char const *_pOperation);
+		inline CSysLogOpScope(CSystemLogger &_SysLog, char const *_pOperation) noexcept;
 		inline ~CSysLogOpScope();
 		CSysLogOpScope(CSysLogOpScope &&_Other);
 		void f_Suspend() noexcept override;
@@ -227,6 +227,10 @@ namespace NMib::NLog
 		DMibListLinkDS_Link(CSysLogOpScope, m_Link);
 	};
 
+	// Register only nonempty destinations. Calling an empty destination triggers a debug break.
+	// TCFunctionMovable checks whether the functor can be called without throwing as an rvalue.
+	// The wrapper invokes the stored functor as an lvalue inside a noexcept function, so an exception from that call terminates the process.
+	// Registration moves the wrapper. If the wrapper stores the functor inline, the functor's move constructor must not throw.
 	using FLogDestination = NFunction::TCFunctionMovable
 		<
 			void
@@ -239,11 +243,13 @@ namespace NMib::NLog
 				, NContainer::TCVector<NStr::CStr> const &_Operations
 				, CLogLocationTag const &_Loc
 			)
+			noexcept
 		>
 	;
 
-	using FLogTextFilter = NFunction::TCFunctionMovable<CLogStr (CLogStr const &_Text)>;
-	using FLogDispatch = NFunction::TCFunctionMovable<void (NFunction::TCFunctionMovable<void ()> &&_fToDispatch)>;
+	using FLogTextFilter = NFunction::TCFunctionMovable<CLogStr (CLogStr const &_Text) noexcept>;
+	using FLogDispatched = NFunction::TCFunctionMovable<void () noexcept>;
+	using FLogDispatch = NFunction::TCFunctionMovable<void (FLogDispatched &&_fToDispatch) noexcept>;
 
 	struct CLogFilter
 	{
@@ -282,29 +288,29 @@ namespace NMib::NLog
 
 		bool f_ReadConfig(CLogStr const &_Path);
 
-		umint f_PushGlobalDestination(FLogDestination &&_fLog, bool _bUseDispatcher = true);
-		umint f_PushGlobalDestination(FLogDestination &&_fLog, CLogFilter &&_Filter);
-		bool f_PopGlobalDestination();
-		void f_RemoveGlobalDestination(umint _ID);
+		umint f_PushGlobalDestination(FLogDestination &&_fLog, bool _bUseDispatcher = true) noexcept;
+		umint f_PushGlobalDestination(FLogDestination &&_fLog, CLogFilter &&_Filter) noexcept;
+		bool f_PopGlobalDestination() noexcept;
+		void f_RemoveGlobalDestination(umint _ID) noexcept;
 
-		void f_PushDestination(FLogDestination &&_fLog);
-		void f_PushDestination(FLogDestination &&_fLog, CLogFilter const &_Filter);
-		void f_PopDestination();
+		void f_PushDestination(FLogDestination &&_fLog) noexcept;
+		void f_PushDestination(FLogDestination &&_fLog, CLogFilter const &_Filter) noexcept;
+		void f_PopDestination() noexcept;
 
-		void f_PushCategoryScope(CSysLogCatScope &_Scope);
-		void f_PopCategoryScope(CSysLogCatScope &_Scope);
+		void f_PushCategoryScope(CSysLogCatScope &_Scope) noexcept;
+		void f_PopCategoryScope(CSysLogCatScope &_Scope) noexcept;
 
-		void f_PushOperationScope(CSysLogOpScope &_Scope);
-		void f_PopOperationScope(CSysLogOpScope &_Scope);
+		void f_PushOperationScope(CSysLogOpScope &_Scope) noexcept;
+		void f_PopOperationScope(CSysLogOpScope &_Scope) noexcept;
 
-		void f_Log(CLogLocationTag _Loc, ESeverity _Sev, CLogStr const &_Str);
+		void f_Log(CLogLocationTag _Loc, ESeverity _Sev, CLogStr const &_Str) noexcept;
 
-		void f_SetDispatcher(FLogDispatch &&_fDispatcher);
-		void f_SetTextFilter(FLogTextFilter &&_fFilter);
-		CLogStr f_FilterText(CLogStr const &_Text);
+		void f_SetDispatcher(FLogDispatch &&_fDispatcher) noexcept;
+		void f_SetTextFilter(FLogTextFilter &&_fFilter) noexcept;
+		CLogStr f_FilterText(CLogStr const &_Text) noexcept;
 
 		// Internal
-		void f_Submit(ESeverity _Sev, CLogStr &&_Text);
+		void f_Submit(ESeverity _Sev, CLogStr &&_Text) noexcept;
 
 		// Disable
 		void f_PushCategoryScope(NStr::CStr const &_Str);
@@ -337,25 +343,25 @@ namespace NMib::NLog
 
 		bool f_ReadConfig(CLogStr const &_Path);
 
-		umint f_PushGlobalDestination(FLogDestination &&_fLog);
-		umint f_PushGlobalDestination(FLogDestination &&_fLog, CLogFilter &&_Filter);
-		bool f_PopGlobalDestination();
-		void f_RemoveGlobalDestination(umint _ID);
+		umint f_PushGlobalDestination(FLogDestination &&_fLog) noexcept;
+		umint f_PushGlobalDestination(FLogDestination &&_fLog, CLogFilter &&_Filter) noexcept;
+		bool f_PopGlobalDestination() noexcept;
+		void f_RemoveGlobalDestination(umint _ID) noexcept;
 
-		void f_PushDestination(FLogDestination &&_fLog);
-		void f_PushDestination(FLogDestination &&_fLog, CLogFilter const &_Filter);
-		void f_PopDestination();
+		void f_PushDestination(FLogDestination &&_fLog) noexcept;
+		void f_PushDestination(FLogDestination &&_fLog, CLogFilter const &_Filter) noexcept;
+		void f_PopDestination() noexcept;
 
-		void f_PushCategoryScope(CSysLogCatScope &_Scope);
-		void f_PopCategoryScope(CSysLogCatScope &_Scope);
+		void f_PushCategoryScope(CSysLogCatScope &_Scope) noexcept;
+		void f_PopCategoryScope(CSysLogCatScope &_Scope) noexcept;
 
-		void f_PushOperationScope(CSysLogOpScope &_Scope);
-		void f_PopOperationScope(CSysLogOpScope &_Scope);
+		void f_PushOperationScope(CSysLogOpScope &_Scope) noexcept;
+		void f_PopOperationScope(CSysLogOpScope &_Scope) noexcept;
 
-		void f_Log(CLogLocationTag _Loc, ESeverity _Sev, CLogStr const &_Str);
+		void f_Log(CLogLocationTag _Loc, ESeverity _Sev, CLogStr const &_Str) noexcept;
 
 		// Internal
-		void f_Submit(ESeverity _Sev, CLogStr &&_Text);
+		void f_Submit(ESeverity _Sev, CLogStr &&_Text) noexcept;
 
 		// Disable
 		void f_PushCategoryScope(NStr::CStr const &_Str);
@@ -368,7 +374,7 @@ namespace NMib::NLog
 	};
 
 	template <typename tf_CMessage, typename ...tfp_CArgs>
-	inline_always void fg_SysLog(CLogLocationTag _Loc, ESeverity _Sev, tf_CMessage &&_Msg, tfp_CArgs && ...p_Args);
+	inline_always void fg_SysLog(CLogLocationTag _Loc, ESeverity _Sev, tf_CMessage &&_Msg, tfp_CArgs && ...p_Args) noexcept;
 
 #endif
 	// Internal Macros:

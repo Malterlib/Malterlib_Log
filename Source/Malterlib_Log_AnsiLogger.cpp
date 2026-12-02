@@ -63,6 +63,7 @@ namespace NMib::NLog
 			return {};
 
 		NTime::CTimeConvert::CDateTime DateTime;
+		// If f_ToLocal throws during CLogToStdErrAnsi::operator (), the noexcept operator terminates the process.
 		NTime::CTimeConvert(_Time.f_ToLocal()).f_ExtractDateTime(DateTime);
 
 		if (!_Operations.f_IsEmpty() && _Operations.f_GetFirst() == NStr::gc_Str<"DisableStdErrLogger">.m_Str)
@@ -188,6 +189,7 @@ namespace NMib::NLog
 			, NContainer::TCVector<NStr::CStr> const &_Operations
 			, NLog::CLogLocationTag const &_Loc
 		)
+		noexcept
 	{
 		auto LogString = f_FormatLog(_ThreadID, _Time, _Sev, _Message, _Categories, _Operations, _Loc);
 		if (!LogString)

@@ -13,13 +13,13 @@ namespace NMib::NLog
 {
 	using namespace NFile;
 
-	CLogLocationTag::CLogLocationTag(ch8 const *_pFile, int _Line)
+	CLogLocationTag::CLogLocationTag(ch8 const *_pFile, int _Line) noexcept
 		: m_pFile(_pFile)
 		, m_Line(_Line)
 	{
 	}
 
-	CLogLocationTag::CLogLocationTag(CLogLocationTag const &_ToCopy)
+	CLogLocationTag::CLogLocationTag(CLogLocationTag const &_ToCopy) noexcept
 		: m_pFile(_ToCopy.m_pFile)
 		, m_Line(_ToCopy.m_Line)
 	{
@@ -113,58 +113,58 @@ namespace NMib::NLog
 		return false;
 	}
 
-	umint CNullLogger::f_PushGlobalDestination(FLogDestination &&_fLog)
+	umint CNullLogger::f_PushGlobalDestination(FLogDestination &&_fLog) noexcept
 	{
 		return 0;
 	}
 
-	umint CNullLogger::f_PushGlobalDestination(FLogDestination &&_fLog, CLogFilter &&_Filter)
+	umint CNullLogger::f_PushGlobalDestination(FLogDestination &&_fLog, CLogFilter &&_Filter) noexcept
 	{
 		return 0;
 	}
 
-	bool CNullLogger::f_PopGlobalDestination()
+	bool CNullLogger::f_PopGlobalDestination() noexcept
 	{
 		return true;
 	}
 
-	void CNullLogger::f_RemoveGlobalDestination(umint _ID)
+	void CNullLogger::f_RemoveGlobalDestination(umint _ID) noexcept
 	{
 	}
 
-	void CNullLogger::f_PushDestination(FLogDestination &&_fLog)
+	void CNullLogger::f_PushDestination(FLogDestination &&_fLog) noexcept
 	{
 	}
 
-	void CNullLogger::f_PushDestination(FLogDestination &&_fLog, CLogFilter const &_Filter)
+	void CNullLogger::f_PushDestination(FLogDestination &&_fLog, CLogFilter const &_Filter) noexcept
 	{
 	}
 
-	void CNullLogger::f_PopDestination()
+	void CNullLogger::f_PopDestination() noexcept
 	{
 	}
 
-	void CNullLogger::f_PushCategoryScope(CSysLogCatScope &_Scope)
+	void CNullLogger::f_PushCategoryScope(CSysLogCatScope &_Scope) noexcept
 	{
 	}
 
-	void CNullLogger::f_PopCategoryScope(CSysLogCatScope &_Scope)
+	void CNullLogger::f_PopCategoryScope(CSysLogCatScope &_Scope) noexcept
 	{
 	}
 
-	void CNullLogger::f_PushOperationScope(CSysLogOpScope &_Scope)
+	void CNullLogger::f_PushOperationScope(CSysLogOpScope &_Scope) noexcept
 	{
 	}
 
-	void CNullLogger::f_PopOperationScope(CSysLogOpScope &_Scope)
+	void CNullLogger::f_PopOperationScope(CSysLogOpScope &_Scope) noexcept
 	{
 	}
 
-	void CNullLogger::f_Log(CLogLocationTag _Loc, ESeverity _Sev, CLogStr const &_Str)
+	void CNullLogger::f_Log(CLogLocationTag _Loc, ESeverity _Sev, CLogStr const &_Str) noexcept
 	{
 	}
 
-	void CNullLogger::f_Submit(ESeverity _Sev, CLogStr &&_Text)
+	void CNullLogger::f_Submit(ESeverity _Sev, CLogStr &&_Text) noexcept
 	{
 	}
 
@@ -402,7 +402,7 @@ namespace NMib::NLog
 		}
 	}
 
-	umint CLogger::f_PushGlobalDestination(FLogDestination &&_fLog, bool _bUseDispatcher)
+	umint CLogger::f_PushGlobalDestination(FLogDestination &&_fLog, bool _bUseDispatcher) noexcept
 	{
 		DMibLock(mp_pDetails->m_GlobalDestLock);
 		umint ID = ++mp_pDetails->m_NextGlobalDestinationID;
@@ -412,13 +412,13 @@ namespace NMib::NLog
 		return ID;
 	}
 
-	void CLogger::f_RemoveGlobalDestination(umint _DestinationID)
+	void CLogger::f_RemoveGlobalDestination(umint _DestinationID) noexcept
 	{
 		DMibLock(mp_pDetails->m_GlobalDestLock);
 		mp_pDetails->m_GlobalDestinations.f_Remove(_DestinationID);
 	}
 
-	umint CLogger::f_PushGlobalDestination(FLogDestination &&_fLog, CLogFilter &&_Filter)
+	umint CLogger::f_PushGlobalDestination(FLogDestination &&_fLog, CLogFilter &&_Filter) noexcept
 	{
 		DMibLock(mp_pDetails->m_GlobalDestLock);
 		umint ID = ++mp_pDetails->m_NextGlobalDestinationID;
@@ -428,7 +428,7 @@ namespace NMib::NLog
 		return ID;
 	}
 
-	bool CLogger::f_PopGlobalDestination()
+	bool CLogger::f_PopGlobalDestination() noexcept
 	{
 		DMibLock(mp_pDetails->m_GlobalDestLock);
 		if (mp_pDetails->m_GlobalDestinations.f_IsEmpty())
@@ -437,40 +437,40 @@ namespace NMib::NLog
 		return !mp_pDetails->m_GlobalDestinations.f_IsEmpty();
 	}
 
-	void CLogger::f_PushDestination(FLogDestination &&_fLog)
+	void CLogger::f_PushDestination(FLogDestination &&_fLog) noexcept
 	{
 		CDetails::CDestination &NewDest = *((*mp_pDetails->m_ThreadInfo).m_Destinations.f_Insert() = fg_Construct());
 		NewDest.m_fLog = fg_Move(_fLog);
 	}
 
-	void CLogger::f_PushDestination(FLogDestination &&_fLog, CLogFilter const &_Filter)
+	void CLogger::f_PushDestination(FLogDestination &&_fLog, CLogFilter const &_Filter) noexcept
 	{
 		CDetails::CDestination &NewDest = *((*mp_pDetails->m_ThreadInfo).m_Destinations.f_Insert() = fg_Construct());
 		NewDest.m_fLog = fg_Move(_fLog);
 		NewDest.m_Filter = _Filter;
 	}
 
-	void CLogger::f_PopDestination()
+	void CLogger::f_PopDestination() noexcept
 	{
 		(*mp_pDetails->m_ThreadInfo).m_Destinations.f_Pop();
 	}
 
-	void CLogger::f_PushCategoryScope(CSysLogCatScope &_Scope)
+	void CLogger::f_PushCategoryScope(CSysLogCatScope &_Scope) noexcept
 	{
 		(*mp_pDetails->m_ThreadInfo).m_CategoryStack.f_InsertFirst(_Scope);
 	}
 
-	void CLogger::f_PopCategoryScope(CSysLogCatScope &_Scope)
+	void CLogger::f_PopCategoryScope(CSysLogCatScope &_Scope) noexcept
 	{
 		(*mp_pDetails->m_ThreadInfo).m_CategoryStack.f_Remove(_Scope);
 	}
 
-	void CLogger::f_PushOperationScope(CSysLogOpScope &_Scope)
+	void CLogger::f_PushOperationScope(CSysLogOpScope &_Scope) noexcept
 	{
 		(*mp_pDetails->m_ThreadInfo).m_OperationStack.f_InsertFirst(_Scope);
 	}
 
-	void CLogger::f_PopOperationScope(CSysLogOpScope &_Scope)
+	void CLogger::f_PopOperationScope(CSysLogOpScope &_Scope) noexcept
 	{
 		(*mp_pDetails->m_ThreadInfo).m_OperationStack.f_Remove(_Scope);
 	}
@@ -491,7 +491,7 @@ namespace NMib::NLog
 		return Operations;
 	}
 
-	void CLogger::f_SetDispatcher(FLogDispatch &&_fDispatcher)
+	void CLogger::f_SetDispatcher(FLogDispatch &&_fDispatcher) noexcept
 	{
 		DMibLock(mp_pDetails->m_GlobalDestLock);
 		mp_pDetails->m_fDispatcher = fg_Move(_fDispatcher);
@@ -499,14 +499,14 @@ namespace NMib::NLog
 
 	/// Replaces every message's text before any destination sees it, such as to neutralize terminal controls in text from untrusted
 	/// sources. The filter runs on whichever thread logs, concurrently with itself, so it must not keep state.
-	void CLogger::f_SetTextFilter(FLogTextFilter &&_fFilter)
+	void CLogger::f_SetTextFilter(FLogTextFilter &&_fFilter) noexcept
 	{
 		DMibLock(mp_pDetails->m_GlobalDestLock);
 		mp_pDetails->m_fTextFilter = fg_Move(_fFilter);
 	}
 
 	/// _Text with the text filter applied, for text that reaches a destination without going through the logger
-	CLogStr CLogger::f_FilterText(CLogStr const &_Text)
+	CLogStr CLogger::f_FilterText(CLogStr const &_Text) noexcept
 	{
 		DMibLockRead(mp_pDetails->m_GlobalDestLock);
 		if (!mp_pDetails->m_fTextFilter)
@@ -515,8 +515,9 @@ namespace NMib::NLog
 		return mp_pDetails->m_fTextFilter(_Text);
 	}
 
-	void CLogger::f_Log(CLogLocationTag _Loc, ESeverity _Sev, CLogStr const &_Text)
+	void CLogger::f_Log(CLogLocationTag _Loc, ESeverity _Sev, CLogStr const &_Text) noexcept
 	{
+		// fs_NowUTC can invoke callbacks when the clock changes. An exception from a callback would terminate the process here.
 		NTime::CTime LogTime = NTime::CTime::fs_NowUTC();
 
 		umint ThreadID = NSys::fg_Thread_GetCurrentUID();
@@ -538,7 +539,7 @@ namespace NMib::NLog
 						{
 							Details.m_fDispatcher
 								(
-									[pDestination, ThreadID, LogTime, _Sev, Text = *pText, _Categories, _Operations, _Loc]() mutable
+									[pDestination, ThreadID, LogTime, _Sev, Text = *pText, _Categories, _Operations, _Loc]() mutable noexcept
 									{
 										pDestination->m_fLog(ThreadID, LogTime, _Sev, Text, _Categories, _Operations, _Loc);
 									}
@@ -742,6 +743,7 @@ namespace NMib::NLog
 				, NContainer::TCVector<NStr::CStr> const &_Operations
 				, CLogLocationTag const &_Loc
 			)
+			noexcept
 			{
 				pTraceLogger->m_AnsiLogger(_ThreadID, _Time, _Sev, _Message, _Categories, _Operations, _Loc);
 			}
@@ -760,6 +762,7 @@ namespace NMib::NLog
 				, NContainer::TCVector<NStr::CStr> const &_Operations
 				, CLogLocationTag const &_Loc
 			)
+			noexcept
 			{
 				pStdErrLogger->m_AnsiLogger(_ThreadID, _Time, _Sev, _Message, _Categories, _Operations, _Loc);
 			}
@@ -1026,6 +1029,25 @@ namespace NMib::NLog
 
 	constinit static NStorage::TCAggregate<CAnsiLoggerConfig_File> gs_AnsiLogger_File = {DAggregateInit};
 
+	// The caller holds m_Lock. Send the first diagnostic outside the logger to avoid calling this destination again.
+	// If standard error blocks, other writers to this log file must wait too.
+	void CLogFile::f_EntryNotWritten(CLogStr const &_Error) noexcept
+	{
+		if (m_nUnwrittenEntries++)
+			return;
+
+		// m_Filename can still contain %TIME% if time lookup throws. A numbered fallback leaves m_Filename set to the primary filename.
+		CLogStr Message = CLogStr::CFormat("File logging failed for log '{}'. {}\n") << m_Filename << _Error;
+#	ifdef DPlatformFamily_Windows
+		// Windows sends debug output to the debugger. Console error output goes to standard error regardless of MalterlibDisableStdErrLog.
+		NSys::fg_ConsoleErrorOutput(Message);
+#	else
+		// On POSIX, debug output goes to standard error and respects MalterlibDisableStdErrLog after system initialization.
+		// A write to a pipe with no readers can raise SIGPIPE.
+		NSys::fg_DebugOutput(Message);
+#	endif
+	}
+
 	void CFileLogger::operator ()
 		(
 			umint _ThreadID
@@ -1036,6 +1058,7 @@ namespace NMib::NLog
 			, NContainer::TCVector<NStr::CStr> const &_Operations
 			, CLogLocationTag const &_Loc
 		)
+		noexcept
 	{
 		auto &AnsiLogger = *gs_AnsiLogger_File;
 
@@ -1043,31 +1066,59 @@ namespace NMib::NLog
 
 		DMibLock(pLogFile->m_Lock);
 
-		if (!pLogFile->f_ReadyForWrite())
-			return;
+		try
+		{
+			// Prepare the file before f_FormatLog so the formatter can reject the first entry passed to CFileLogger without delaying rotation.
+			bool bReady = pLogFile->f_ReadyForWrite();
 
-		CFile *pFile = &pLogFile->m_File;
+			// Handle a false return from f_ReadyForWrite after formatting so an entry rejected by the formatter does not count as a failure.
+			CLogStr Text = AnsiLogger.m_AnsiLogger.f_FormatLog(_ThreadID, _Time, _Sev, _Message, _Categories, _Operations, _Loc);
+			if (Text.f_IsEmpty())
+				return;
 
-		NTime::CTimeConvert::CDateTime DateTime;
-		NTime::CTimeConvert(_Time.f_ToLocal()).f_ExtractDateTime(DateTime);
+			if (!bReady)
+			{
+				pLogFile->f_EntryNotWritten("The log file could not be prepared for writing.");
+				return;
+			}
 
-		CLogStr Text = AnsiLogger.m_AnsiLogger.f_FormatLog(_ThreadID, _Time, _Sev, _Message, _Categories, _Operations, _Loc);
+			CFile *pFile = &pLogFile->m_File;
 
-		pFile->f_Write(Text.f_GetStr(), Text.f_GetLen() * sizeof(CLogStr::CChar));
+			// If writing the notice throws a Malterlib exception, the catch block adds the current entry to the pending count.
+			if (pLogFile->m_nUnwrittenEntries)
+			{
+				CLogStr NoticeMessage = CLogStr::CFormat("The number of entries affected by file logging errors is {}.") << pLogFile->m_nUnwrittenEntries;
+				CLogStr Notice = AnsiLogger.m_AnsiLogger.f_FormatLog(_ThreadID, _Time, ESeverity_Error, NoticeMessage, {}, {}, DLogLocTag);
+
+				// The notice bypasses the logger's destination filter. If the file's severity filter excludes errors, use the severity that passed for this entry.
+				if (Notice.f_IsEmpty())
+					Notice = AnsiLogger.m_AnsiLogger.f_FormatLog(_ThreadID, _Time, _Sev, NoticeMessage, {}, {}, DLogLocTag);
+
+				pFile->f_Write(Notice.f_GetStr(), Notice.f_GetLen() * sizeof(CLogStr::CChar));
+				pLogFile->m_nUnwrittenEntries = 0;
+			}
+
+			pFile->f_Write(Text.f_GetStr(), Text.f_GetLen() * sizeof(CLogStr::CChar));
 #	ifdef DPlatformFamily_macOS
-		// Without this no file change notification will be triggered
-		pFile->f_SetLength(pFile->f_GetLength());
+			// Set the length to its current value to trigger a file change notification. If either call throws a Malterlib exception, the catch counts the entry just written.
+			pFile->f_SetLength(pFile->f_GetLength());
 #	endif
+		}
+		catch (NException::CException const &_Exception)
+		{
+			// With EFileOpen_NoLocalCache, a short write leaves the file position unchanged. A shorter write at that position can leave part of the failed entry in the file.
+			pLogFile->f_EntryNotWritten(_Exception.f_GetErrorStr());
+		}
 	}
 
-	CLogToFile::CLogToFile(CLogger &_Logger, CLogStr const &_File)
+	CLogToFile::CLogToFile(CLogger &_Logger, CLogStr const &_File) noexcept
 		: mp_Logger(_Logger)
 	{
 		mp_File.m_Filename = _File;
 		mp_Logger.f_PushDestination(CFileLogger(&mp_File));
 	}
 
-	CLogToFile::CLogToFile(CLogger &_Logger, CLogStr const &_File, CLogFilter &&_Filter)
+	CLogToFile::CLogToFile(CLogger &_Logger, CLogStr const &_File, CLogFilter &&_Filter) noexcept
 		: mp_Logger(_Logger)
 		, mp_Filter(fg_Move(_Filter))
 	{

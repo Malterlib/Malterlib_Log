@@ -30,6 +30,7 @@ namespace NMib::NLog
 				, NContainer::TCVector<NStr::CStr> const &_Operations
 				, NLog::CLogLocationTag const &_Loc
 			)
+			noexcept
 		;
 
 		auto f_FormatLog
