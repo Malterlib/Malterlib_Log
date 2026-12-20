@@ -144,7 +144,7 @@ namespace NMib::NLog
 	{
 	}
 
-	void CNullLogger::f_PushCategoryScope(CSysLogCatScope &_Scope) noexcept
+	void CNullLogger::f_PushCategoryScope(DMibUnlinksEntry CSysLogCatScope &_Scope) noexcept
 	{
 	}
 
@@ -152,7 +152,7 @@ namespace NMib::NLog
 	{
 	}
 
-	void CNullLogger::f_PushOperationScope(CSysLogOpScope &_Scope) noexcept
+	void CNullLogger::f_PushOperationScope(DMibUnlinksEntry CSysLogOpScope &_Scope) noexcept
 	{
 	}
 
@@ -455,7 +455,7 @@ namespace NMib::NLog
 		(*mp_pDetails->m_ThreadInfo).m_Destinations.f_Pop();
 	}
 
-	void CLogger::f_PushCategoryScope(CSysLogCatScope &_Scope) noexcept
+	void CLogger::f_PushCategoryScope(DMibUnlinksEntry CSysLogCatScope &_Scope) noexcept
 	{
 		(*mp_pDetails->m_ThreadInfo).m_CategoryStack.f_InsertFirst(_Scope);
 	}
@@ -465,7 +465,7 @@ namespace NMib::NLog
 		(*mp_pDetails->m_ThreadInfo).m_CategoryStack.f_Remove(_Scope);
 	}
 
-	void CLogger::f_PushOperationScope(CSysLogOpScope &_Scope) noexcept
+	void CLogger::f_PushOperationScope(DMibUnlinksEntry CSysLogOpScope &_Scope) noexcept
 	{
 		(*mp_pDetails->m_ThreadInfo).m_OperationStack.f_InsertFirst(_Scope);
 	}

@@ -293,10 +293,10 @@ namespace NMib::NLog
 		void f_PushDestination(FLogDestination &&_fLog, CLogFilter const &_Filter) noexcept;
 		void f_PopDestination() noexcept;
 
-		void f_PushCategoryScope(CSysLogCatScope &_Scope) noexcept;
+		void f_PushCategoryScope(DMibUnlinksEntry CSysLogCatScope &_Scope) noexcept;
 		void f_PopCategoryScope(CSysLogCatScope &_Scope) noexcept;
 
-		void f_PushOperationScope(CSysLogOpScope &_Scope) noexcept;
+		void f_PushOperationScope(DMibUnlinksEntry CSysLogOpScope &_Scope) noexcept;
 		void f_PopOperationScope(CSysLogOpScope &_Scope) noexcept;
 
 		void f_Log(CLogLocationTag _Loc, ESeverity _Sev, CLogStr const &_Str) noexcept;
@@ -348,10 +348,10 @@ namespace NMib::NLog
 		void f_PushDestination(FLogDestination &&_fLog, CLogFilter const &_Filter) noexcept;
 		void f_PopDestination() noexcept;
 
-		void f_PushCategoryScope(CSysLogCatScope &_Scope) noexcept;
+		void f_PushCategoryScope(DMibUnlinksEntry CSysLogCatScope &_Scope) noexcept;
 		void f_PopCategoryScope(CSysLogCatScope &_Scope) noexcept;
 
-		void f_PushOperationScope(CSysLogOpScope &_Scope) noexcept;
+		void f_PushOperationScope(DMibUnlinksEntry CSysLogOpScope &_Scope) noexcept;
 		void f_PopOperationScope(CSysLogOpScope &_Scope) noexcept;
 
 		void f_Log(CLogLocationTag _Loc, ESeverity _Sev, CLogStr const &_Str) noexcept;
