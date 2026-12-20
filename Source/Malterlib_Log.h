@@ -181,10 +181,10 @@ namespace NMib::NLog
 	struct CLogLocationTag
 	{
 		CLogLocationTag() = default;
-		CLogLocationTag(DMibKeepsArgument ch8 const *_pFile, int _Line) noexcept;
+		CLogLocationTag(DMibStaticStorage ch8 const *_pFile, int _Line) noexcept;
 		CLogLocationTag(CLogLocationTag const &_ToCopy) noexcept;
 
-		ch8 const *m_pFile = nullptr;
+		DMibStaticStorage ch8 const *m_pFile = nullptr;
 		int m_Line = 0;
 	};
 

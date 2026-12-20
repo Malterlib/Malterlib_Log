@@ -13,7 +13,7 @@ namespace NMib::NLog
 {
 	using namespace NFile;
 
-	CLogLocationTag::CLogLocationTag(DMibKeepsArgument ch8 const *_pFile, int _Line) noexcept
+	CLogLocationTag::CLogLocationTag(DMibStaticStorage ch8 const *_pFile, int _Line) noexcept
 		: m_pFile(_pFile)
 		, m_Line(_Line)
 	{
