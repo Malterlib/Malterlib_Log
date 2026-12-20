@@ -181,7 +181,7 @@ namespace NMib::NLog
 	struct CLogLocationTag
 	{
 		CLogLocationTag() = default;
-		CLogLocationTag(ch8 const *_pFile, int _Line) noexcept;
+		CLogLocationTag(DMibKeepsArgument ch8 const *_pFile, int _Line) noexcept;
 		CLogLocationTag(CLogLocationTag const &_ToCopy) noexcept;
 
 		ch8 const *m_pFile = nullptr;
@@ -203,7 +203,7 @@ namespace NMib::NLog
 
 	struct CSysLogCatScope : public CCoroutineThreadLocalHandler
 	{
-		inline CSysLogCatScope(CSystemLogger &_SysLog, char const *_pCategory) noexcept;
+		inline CSysLogCatScope(CSystemLogger &_SysLog, DMibKeepsArgument char const *_pCategory) noexcept;
 		inline ~CSysLogCatScope();
 		CSysLogCatScope(CSysLogCatScope &&_Other);
 		void f_Suspend() noexcept override;
@@ -216,7 +216,7 @@ namespace NMib::NLog
 
 	struct CSysLogOpScope : public CCoroutineThreadLocalHandler
 	{
-		inline CSysLogOpScope(CSystemLogger &_SysLog, char const *_pOperation) noexcept;
+		inline CSysLogOpScope(CSystemLogger &_SysLog, DMibKeepsArgument char const *_pOperation) noexcept;
 		inline ~CSysLogOpScope();
 		CSysLogOpScope(CSysLogOpScope &&_Other);
 		void f_Suspend() noexcept override;

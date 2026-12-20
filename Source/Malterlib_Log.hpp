@@ -4,7 +4,7 @@
 namespace NMib::NLog
 {
 #if DMibSysLogSeverities
-	CSysLogCatScope::CSysLogCatScope(CSystemLogger &_SysLog, char const *_pCategory) noexcept
+	CSysLogCatScope::CSysLogCatScope(CSystemLogger &_SysLog, DMibKeepsArgument char const *_pCategory) noexcept
 		: m_SysLog(_SysLog)
 		, m_pCategory(_pCategory)
 	{
@@ -18,7 +18,7 @@ namespace NMib::NLog
 			m_SysLog.f_PopCategoryScope(*this);
 	}
 
-	CSysLogOpScope::CSysLogOpScope(CSystemLogger &_SysLog, char const *_pOperation) noexcept
+	CSysLogOpScope::CSysLogOpScope(CSystemLogger &_SysLog, DMibKeepsArgument char const *_pOperation) noexcept
 		: m_SysLog(_SysLog)
 		, m_pOperation(_pOperation)
 	{
