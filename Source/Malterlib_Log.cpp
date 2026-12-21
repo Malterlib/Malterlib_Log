@@ -525,6 +525,7 @@ namespace NMib::NLog
 
 		auto &ThreadInfo = *Details.m_ThreadInfo;
 
+		CLogStr Filtered;
 		CLogStr const *pText = &_Text;
 
 		auto fSendToDests = [&](auto &_Container, auto const &_Categories, auto const &_Operations)
@@ -556,7 +557,6 @@ namespace NMib::NLog
 			if (ThreadInfo.m_Destinations.f_IsEmpty() && Details.m_GlobalDestinations.f_IsEmpty())
 				return;
 
-			CLogStr Filtered;
 			if (Details.m_fTextFilter)
 			{
 				Filtered = Details.m_fTextFilter(_Text);
